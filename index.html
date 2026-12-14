@@ -142,6 +142,7 @@ dialog .row{display:flex;gap:8px;justify-content:end}
     <button id="undo" type="button">Desfazer</button>
     <button id="lock" type="button">Bloquear camadas</button>
     <button id="sair" type="button">Voltar à capa</button>
+    <span id="fbU" hidden></span>
     <span id="saved">Salvo neste navegador</span>
   </div>
 </aside>
@@ -1252,8 +1253,11 @@ let S=def();
 try{const r=localStorage.getItem(K);if(r)S=Object.assign(def(),JSON.parse(r))}catch(e){}
 fix();
 const hist=[];
-const persist=()=>{try{localStorage.setItem(K,JSON.stringify(S));$('saved').textContent='Salvo neste navegador · '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}catch(e){$('saved').textContent='Não foi possível salvar neste navegador'}};
-const mut=(fn,msg)=>{hist.push(JSON.stringify(S));if(hist.length>60)hist.shift();fn();persist();render();toast(msg||'Alterações salvas')};
+const Z=window.__Z={push:null,on:false};
+const persist=()=>{try{localStorage.setItem(K,JSON.stringify(S));$('saved').textContent=(Z.on?'Sincronizado · ':'Salvo neste navegador · ')+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}catch(e){$('saved').textContent='Não foi possível salvar neste navegador'}};
+const snapK=()=>{const o={};Object.keys(S).forEach(k=>o[k]=JSON.stringify(S[k]));return o};
+const pushDiff=pre=>{if(!Z.push)return;const ks=new Set([...Object.keys(S),...Object.keys(pre)]);const ch=[...ks].filter(k=>JSON.stringify(S[k])!==pre[k]);if(ch.length)Z.push(ch)};
+const mut=(fn,msg)=>{hist.push(JSON.stringify(S));if(hist.length>60)hist.shift();const pre=snapK();fn();persist();render();pushDiff(pre);toast(msg||'Alterações salvas')};
 const opts=(arr,v)=>arr.map(o=>`<option${o===v?' selected':''}>${h(o)}</option>`).join('');
 const sc=(v,list)=>{v=String(v);if(/revis|enviado|análise/i.test(v))return 'c2';if(list){const i=list.indexOf(v);if(i<=0)return 'c0';if(i===list.length-1)return 'c3';return 'c1'}if(/^conclu|fechad|^aprovad|entregue|instalad|executad/i.test(v))return 'c3';if(/andamento|cotando|projeto|escolha|layout|produç|pedido|solicitad/i.test(v))return 'c1';return 'c0'};
 const pv=(id,e)=>(S.pav[id]||[])[e]||0;
@@ -2021,7 +2025,10 @@ $('eqF').addEventListener('submit',e=>{e.preventDefault();const f=e.target;mut((
 $('efD').addEventListener('change',e=>{if(e.target.value){efD=e.target.value;efetivo()}});
 $('rpD').addEventListener('change',e=>{if(e.target.value){rpW=monday(e.target.value);relatorio()}});
 $('diaF').addEventListener('submit',e=>{e.preventDefault();const f=e.target,r={d:f.d.value,c:f.c.value,e:f.e.value,s:f.s.value.trim(),o:f.o.value.trim()};const ex=S.diario.findIndex(x=>x.d===r.d);mut(()=>{if(ex>-1)S.diario[ex]=r;else S.diario.push(r)});$('diaMsg').textContent=(ex>-1?'Registro atualizado':'Registro salvo')+' · '+fd(r.d);f.reset();f.d.value=today()});
-$('undo').addEventListener('click',()=>{if(!hist.length)return;S=JSON.parse(hist.pop());fix();persist();render()});
+$('undo').addEventListener('click',()=>{if(!hist.length)return;const pre=snapK();S=JSON.parse(hist.pop());fix();persist();render();pushDiff(pre)});
+Z.getS=()=>S;
+Z.applyRemote=data=>{const cur=JSON.stringify(S);S=Object.assign(def(),data);fix();if(JSON.stringify(S)!==cur){persist();render()}};
+Z.status=t=>{$('saved').textContent=t};
 $('cp').addEventListener('click',async()=>{const s=JSON.stringify(S);try{await navigator.clipboard.writeText(s);$('bkMsg').textContent='Backup copiado.'}catch(err){$('bk').value=s;$('bk').select();$('bkMsg').textContent='Copie o texto selecionado abaixo.'}});
 $('imp').addEventListener('click',()=>{try{const d=JSON.parse($('bk').value);if(!d||!Array.isArray(d.fases))throw 0;mut(()=>{S=Object.assign(def(),d);fix()});$('bkMsg').textContent='Backup importado.'}catch(err){$('bkMsg').textContent='Backup inválido.'}});
 
@@ -2086,6 +2093,45 @@ $('sair').addEventListener('click',()=>{location.hash='capa'});
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});
 render();route();
 }
+</script>
+<style>
+#login{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#1e1712 var(--capa,url(capa.jpg)) center/cover}
+#login[hidden]{display:none}
+#login::before{content:"";position:absolute;inset:0;background:#1e1712cc}
+#login .lb{position:relative;background:var(--card);color:var(--ink);border-radius:20px;padding:34px 32px;width:min(420px,92vw);text-align:center;box-shadow:0 30px 80px #0006}
+#login .lb b{display:block;font:700 30px/1 "Libre Baskerville",Georgia,serif;margin-bottom:8px}
+#login .lb p{margin:0 0 22px;color:var(--mute);font-size:14px}
+#login button{width:100%;min-height:50px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px}
+#login .err{color:var(--bad);font-size:13px;margin-top:14px;min-height:18px}
+#fbU{padding:8px 12px 0;color:#e0d3c8;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fbU button{background:none;border:0;color:#b9a693;font-size:12px;padding:0;min-height:0;margin-inline-start:6px;text-decoration:underline}
+</style>
+<div id="login" hidden><div class="lb"><b>ZENITH</b><p>Entre com sua conta Google autorizada para acessar o painel da obra RD07.</p><button type="button" class="pri" id="gIn"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#fff" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"/><path fill="#fff" opacity=".8" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/></svg>Entrar com Google</button><div class="err" id="gErr"></div></div></div>
+<script type="module">
+const cfg={apiKey:"AIzaSyAUxgsJY-8UfXav1nPNX0ahQlrcdgqzXmw",authDomain:"zenith-residence.firebaseapp.com",databaseURL:"https://zenith-residence-default-rtdb.firebaseio.com",projectId:"zenith-residence",storageBucket:"zenith-residence.firebasestorage.app",messagingSenderId:"824723912716",appId:"1:824723912716:web:bf634d0a4bb18872a91629"};
+const Z=window.__Z,$=i=>document.getElementById(i);
+const online=/vercel\.app$|^localhost$/.test(location.hostname)||new URLSearchParams(location.search).has('fb');
+if(online&&Z){(async()=>{try{
+ const V='10.12.2',B=`https://www.gstatic.com/firebasejs/${V}/`;
+ const [{initializeApp},{getDatabase,ref,onValue,update,set},{getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStateChanged,signOut}]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-database.js'),import(B+'firebase-auth.js')]);
+ const app=initializeApp(cfg),db=getDatabase(app),auth=getAuth(app),P='zenith/data';
+ const clean=v=>JSON.parse(JSON.stringify(v??null));
+ $('login').hidden=false;
+ $('gIn').onclick=async()=>{$('gErr').textContent='';try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){if(/popup/.test(e.code||''))signInWithRedirect(auth,new GoogleAuthProvider());else $('gErr').textContent='Não foi possível entrar: '+(e.code||e.message)}};
+ let off=null;
+ onAuthStateChanged(auth,u=>{
+  if(off){off();off=null}Z.push=null;Z.on=false;
+  if(!u){$('login').hidden=false;$('fbU').hidden=true;return}
+  $('fbU').hidden=false;$('fbU').innerHTML='';$('fbU').append(document.createTextNode(u.email));const b=document.createElement('button');b.textContent='Sair';b.onclick=()=>signOut(auth);$('fbU').append(b);
+  off=onValue(ref(db,P),snap=>{
+   $('login').hidden=true;
+   const v=snap.val();
+   if(!Z.on){Z.on=true;Z.push=keys=>{const S=Z.getS(),up={};keys.forEach(k=>{up[P+'/'+k]=clean(S[k])});update(ref(db),up).then(()=>Z.status('Sincronizado · '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}))).catch(e=>Z.status('Erro ao sincronizar: '+(e.code||e.message)))};}
+   if(!v){set(ref(db,P),clean(Z.getS())).then(()=>Z.status('Dados enviados para o Firebase')).catch(e=>Z.status('Erro: '+(e.code||e.message)));return}
+   Z.applyRemote(v);Z.status('Sincronizado');
+  },e=>{$('login').hidden=false;$('gErr').textContent=/permission/i.test(e.code||e.message)?'Este e-mail não tem permissão para acessar o painel. Fale com a Waleska.':'Erro: '+(e.code||e.message)});
+ });
+}catch(e){console.warn('Firebase indisponível',e)}})()}
 </script>
 </body>
 </html>
