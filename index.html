@@ -1197,6 +1197,7 @@ for(let f=18;f>=1;f--){if(f===9||f===17||f===18)continue;
 const UFL=u=>u.id[0]==='D'?8:u.id[0]==='T'?16:+u.id.slice(0,-1);
 const UASC=[...UNI].sort((a,b)=>UFL(a)-UFL(b)||a.id.slice(-1)-b.id.slice(-1));
 const uname=u=>u.n||'Apto '+u.id;
+const printAs=name=>{const old=document.title;document.title=name.replace(/[\\/:*?"<>|]/g,'-');const back=()=>{document.title=old;removeEventListener('afterprint',back)};addEventListener('afterprint',back);window.print();setTimeout(back,1500)};
 const uById=id=>UNI.find(u=>u.id===id);
 const cli=id=>(S.uni[id]||{}).cli||'';
 
@@ -1952,7 +1953,7 @@ document.addEventListener('click',e=>{
  else if(a==='ctgo'){ctU=ds.u;if(location.hash==='#vd-cartao')cartaoR();else location.hash='vd-cartao'}
  else if(a==='ctmv'){const k=UASC.findIndex(u=>u.id===ctU);ctU=UASC[(k+(+ds.n)+UASC.length)%UASC.length].id;cartaoR()}
  else if(a==='ctcopy'){const t=ctTxt();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{$('ctMsg').textContent='Texto copiado.'}).catch(()=>{$('ctMsg').textContent='Não consegui copiar.'})}
- else if(a==='ctprint'){try{window.print()}catch(err){}$('ctMsg').textContent='Se nada abrir, use a versão publicada na Vercel para imprimir.'}
+ else if(a==='ctprint'){try{printAs('Cartão do proprietário - '+uname(uById(ctU)))}catch(err){}$('ctMsg').textContent='Se nada abrir, use a versão publicada na Vercel para imprimir.'}
  else if(a==='vdadd')vdDrawer(vdK,null);
  else if(a==='vdss'){vdSS=ds.v;vdList()}
  else if(a==='vdgen')openDrawer({t:'Gerar em lote',sub:'Vagas e depósitos',f:[{k:'k',l:'Criar',type:'select',o:[['vagas','Vagas'],['deps','Depósitos']],v:vdK},{k:'ss',l:'Pavimento',type:'select',o:SUBS,v:'1º subsolo'},{k:'de',l:'Do número',v:'1',im:'numeric',half:1},{k:'ate',l:'Até o número',v:'20',im:'numeric',half:1}],save:v=>{const de=parseInt(v.de)||1,ate=Math.min(parseInt(v.ate)||de,de+300),L=S.vd[v.k];for(let n=de;n<=ate;n++){const nn=String(n).padStart(2,'0');if(!L.some(x=>x.n===nn&&x.ss===v.ss))L.push(v.k==='vagas'?{id:uid('v'),n:nn,ss:v.ss,tipo:'Livre',u:'',obs:''}:{id:uid('d'),n:nn,ss:v.ss,area:'',u:'',obs:''})}vlog(`${v.k==='vagas'?'Vagas':'Depósitos'} ${String(de).padStart(2,'0')} a ${String(ate).padStart(2,'0')} criados no ${v.ss}`)}});
@@ -1982,7 +1983,7 @@ document.addEventListener('click',e=>{
  else if(a==='plcli')plSelU(ds.u);
  else if(a==='plclr'){plU=null;pHL=new Set();plantaR();requestAnimationFrame(plFit)}
  else if(a==='dcmv'){const k=UASC.findIndex(u=>u.id===dcU);dcU=UASC[(k+(+ds.n)+UASC.length)%UASC.length].id;docCliR()}
- else if(a==='dcprint'){try{window.print()}catch(err){}$('dcMsg').textContent='Se nada abrir, use a versão publicada na Vercel para imprimir.'}
+ else if(a==='dcprint'){try{printAs('Vagas e depósitos - '+uname(uById(dcU)))}catch(err){}$('dcMsg').textContent='Se nada abrir, use a versão publicada na Vercel para imprimir.'}
  else if(a==='pdtab'){e.preventDefault();pdTab=ds.v;pdR()}
  else if(a==='pdmv'){const k=UASC.findIndex(u=>u.id===pdU);pdU=UASC[(k+(+ds.n)+UASC.length)%UASC.length].id;pdR();scrollTo(0,0)}
  else if(a==='prevadd')revDrawer(null);
