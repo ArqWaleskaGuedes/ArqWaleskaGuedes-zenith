@@ -1197,7 +1197,11 @@ for(let f=18;f>=1;f--){if(f===9||f===17||f===18)continue;
 const UFL=u=>u.id[0]==='D'?8:u.id[0]==='T'?16:+u.id.slice(0,-1);
 const UASC=[...UNI].sort((a,b)=>UFL(a)-UFL(b)||a.id.slice(-1)-b.id.slice(-1));
 const uname=u=>u.n||'Apto '+u.id;
-const printAs=name=>{const old=document.title;document.title=name.replace(/[\\/:*?"<>|]/g,'-');const back=()=>{document.title=old;removeEventListener('afterprint',back)};addEventListener('afterprint',back);window.print();setTimeout(back,1500)};
+const TITLE0=document.title;
+const pdfName=()=>{const hs=location.hash.slice(1);if(hs==='vd-documento'&&dcU)return 'Vagas e depósitos - '+uname(uById(dcU));if(hs==='vd-cartao'&&ctU)return 'Cartão do proprietário - '+uname(uById(ctU));return ''};
+const setTitle=()=>{const n=pdfName();document.title=n?n.replace(/[\\/:*?"<>|]/g,'-'):TITLE0};
+addEventListener('beforeprint',setTitle);addEventListener('hashchange',()=>setTimeout(setTitle,0));
+const printAs=name=>{const old=document.title;document.title=name.replace(/[\\/:*?"<>|]/g,'-');window.print()};
 const uById=id=>UNI.find(u=>u.id===id);
 const cli=id=>(S.uni[id]||{}).cli||'';
 
@@ -1743,12 +1747,12 @@ function docCliR(){if(!dcU)dcU=(UASC.find(u=>S.vd.vagas.some(v=>v.u===u.id))||UA
  <div><h4>Depósito</h4>${D.length?`<table><thead><tr><th>Nº</th><th>Pavimento</th><th>Área</th><th>Observação</th></tr></thead><tbody>${D.map(d=>`<tr><td><b>${h(d.n)}</b></td><td>${h(d.ss)}</td><td>${d.area?h(d.area)+' m²':'—'}</td><td>${h(d.obs||'')}</td></tr>`).join('')}</tbody></table>`:'<p class="tag">Nenhum depósito vinculado.</p>'}</div></div>
  ${sss.map(ss=>fullPlanHTML(ss,all.filter(x=>x.ss===ss).map(x=>x.id),dcU)).join('')||'<p class="tag">A planta marcada aparece aqui quando houver vaga ou depósito vinculado.</p>'}
  <div class="sig"><div><span></span>Absoluta Construtora e Incorporadora</div><div><span></span>${h(cli(dcU)||'Proprietário')}</div></div></div>
- <div class="ctf"><span>Absoluta Construtora e Incorporadora · Obra RD07</span><span>Emitido em ${fd(today())}/${today().slice(0,4)}</span></div>`}
+ <div class="ctf"><span>Absoluta Construtora e Incorporadora · Obra RD07</span><span>Emitido em ${fd(today())}/${today().slice(0,4)}</span></div>`;setTitle()}
 function cartaoR(){if(!ctU)ctU=(UASC.find(u=>S.vd.vagas.some(v=>v.u===u.id))||UASC[0]).id;
  $('ctU').innerHTML=UASC.map(u=>`<option value="${u.id}"${u.id===ctU?' selected':''}>${h(uname(u))}${cli(u.id)?' — '+h(cli(u.id)):''}</option>`).join('');
  const u=uById(ctU),V=S.vd.vagas.filter(v=>v.u===ctU).sort(vsort),D=S.vd.deps.filter(d=>d.u===ctU).sort(vsort);
  const sss=[...new Set([...V,...D].map(x=>x.ss))].sort((a,b)=>SUBS.indexOf(a)-SUBS.indexOf(b));
- $('ctao').innerHTML=`<header><div><div class="b">ZENITH</div><small>Residence · Av. Imperatriz Leopoldina, 508</small></div><h3>${h(uname(u))}${cli(ctU)?`<small><br>${h(cli(ctU))}</small>`:''}</h3></header><div class="ctb"><div><h4>Vagas de garagem</h4>${V.length?`<ul>${V.map(v=>`<li><span><b>Vaga ${h(v.n)}</b> · ${h(v.ss)}</span><span class="tag">${h(v.tipo||'')}${v.par?' · presa com '+h((S.vd.vagas.find(y=>y.id===v.par)||{}).n||''):''}</span></li>`).join('')}</ul>`:'<p class="tag" style="margin:0 0 22px">Nenhuma vaga vinculada.</p>'}<h4>Depósito</h4>${D.length?`<ul>${D.map(d=>`<li><span><b>Depósito ${h(d.n)}</b> · ${h(d.ss)}</span><span class="tag">${d.area?h(d.area)+' m²':''}</span></li>`).join('')}</ul>`:'<p class="tag" style="margin:0">Nenhum depósito vinculado.</p>'}</div><div class="tag" style="align-self:end">A planta marcada fica no Documento do cliente.</div></div><div class="ctf"><span>Absoluta Construtora e Incorporadora · Obra RD07</span><span>Emitido em ${fd(today())}/${today().slice(0,4)}</span></div>`}
+ $('ctao').innerHTML=`<header><div><div class="b">ZENITH</div><small>Residence · Av. Imperatriz Leopoldina, 508</small></div><h3>${h(uname(u))}${cli(ctU)?`<small><br>${h(cli(ctU))}</small>`:''}</h3></header><div class="ctb"><div><h4>Vagas de garagem</h4>${V.length?`<ul>${V.map(v=>`<li><span><b>Vaga ${h(v.n)}</b> · ${h(v.ss)}</span><span class="tag">${h(v.tipo||'')}${v.par?' · presa com '+h((S.vd.vagas.find(y=>y.id===v.par)||{}).n||''):''}</span></li>`).join('')}</ul>`:'<p class="tag" style="margin:0 0 22px">Nenhuma vaga vinculada.</p>'}<h4>Depósito</h4>${D.length?`<ul>${D.map(d=>`<li><span><b>Depósito ${h(d.n)}</b> · ${h(d.ss)}</span><span class="tag">${d.area?h(d.area)+' m²':''}</span></li>`).join('')}</ul>`:'<p class="tag" style="margin:0">Nenhum depósito vinculado.</p>'}</div><div class="tag" style="align-self:end">A planta marcada fica no Documento do cliente.</div></div><div class="ctf"><span>Absoluta Construtora e Incorporadora · Obra RD07</span><span>Emitido em ${fd(today())}/${today().slice(0,4)}</span></div>`;setTitle()}
 function ctTxt(){const u=uById(ctU),V=S.vd.vagas.filter(v=>v.u===ctU).sort(vsort),D=S.vd.deps.filter(d=>d.u===ctU).sort(vsort);
  return `ZENITH RESIDENCE · ${uname(u).toUpperCase()}${cli(ctU)?' · '+cli(ctU):''}\n\nVagas: ${V.length?V.map(v=>`${v.n} (${v.ss}${v.tipo&&v.tipo!=='Livre'?', '+v.tipo.toLowerCase():''})`).join(', '):'nenhuma'}\nDepósito: ${D.length?D.map(d=>`${d.n} (${d.ss})`).join(', '):'nenhum'}`}
 
