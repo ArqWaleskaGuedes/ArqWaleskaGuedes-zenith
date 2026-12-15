@@ -824,8 +824,8 @@ dialog .row{display:flex;gap:8px;justify-content:end}
   .dfig figcaption{font:600 15px "Inter Tight",sans-serif;margin-bottom:10px}
   .dpl{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;container-type:inline-size}
   .dpl img{display:block;width:100%;height:auto}
-  .dmk{position:absolute;transform:translate(-50%,-50%);background:#b8452f;color:#fff;border-radius:.4em;padding:.25em .45em;font:600 clamp(6px,1cqw,11px)/1.1 "Inter Tight",sans-serif;white-space:nowrap;box-shadow:0 0 0 .2em #fff,0 0 0 .5em #b8452f55}
-  .dmk.deps{background:#7a5a3c;box-shadow:0 0 0 .2em #fff,0 0 0 .5em #7a5a3c55}
+  .dmk{position:absolute;transform:translate(-50%,-50%);width:3.2cqw;height:3.2cqw;min-width:9px;min-height:9px;border-radius:50%;background:#d0302066;border:max(2px,.3cqw) solid #c62a1a;box-sizing:border-box}
+  .dmk.deps{width:2.2cqw;height:2.2cqw}
   .sig{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:16px;font-size:13px;color:var(--mute);text-align:center}
   .sig span{display:block;border-top:1px solid var(--ink);margin:40px 0 8px}
   @media print{body *{visibility:hidden!important}#docc,#docc *{visibility:visible!important}#docc{position:absolute;left:0;top:0;width:100%;border:0}}
@@ -1732,7 +1732,7 @@ function plSelU(id){plU=plU===id?null:id;$('plQ').value='';
 /* ---------- documento do cliente ---------- */
 let dcU=null;
 function fullPlanHTML(ss,ids,unit){const P=plan(ss);if(!P)return '';const it=itemsSS(ss).filter(([,x])=>x.x!=null&&ids.includes(x.id));
- return `<figure class="dfig"><figcaption>${h(ss)}</figcaption><div class="dpl"><img src="${P.src}" alt="Planta do ${h(ss)}">${it.map(([k,x])=>`<span class="dmk ${k}" style="left:${x.x}%;top:${x.y}%"><b>${k==='vagas'?'':'D'}${h(x.n)}</b></span>`).join('')}</div></figure>`}
+ return `<figure class="dfig"><figcaption>${h(ss)}</figcaption><div class="dpl"><img src="${P.src}" alt="Planta do ${h(ss)}">${it.map(([k,x])=>`<span class="dmk ${k}" style="left:${x.x}%;top:${x.y}%" title="${k==='vagas'?'Vaga':'Depósito'} ${h(x.n)}"></span>`).join('')}</div></figure>`}
 function docCliR(){if(!dcU)dcU=(UASC.find(u=>S.vd.vagas.some(v=>v.u===u.id))||UASC[0]).id;
  $('dcU').innerHTML=UASC.map(u=>`<option value="${u.id}"${u.id===dcU?' selected':''}>${h(uname(u))}${cli(u.id)?' — '+h(cli(u.id)):''}</option>`).join('');
  const u=uById(dcU),V=S.vd.vagas.filter(v=>v.u===dcU).sort(vsort),D=S.vd.deps.filter(d=>d.u===dcU).sort(vsort),all=[...V,...D];
