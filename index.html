@@ -271,10 +271,7 @@ dialog .row{display:flex;gap:8px;justify-content:end}
       <div class="card"><h2>Unidades</h2><div class="donut" id="donut"></div><div id="dleg" class="dleg"></div><div class="alerta" id="alerta"></div></div>
     </div>
     <div class="g2">
-      <div class="tower card"><h2>Torre</h2>
-        <svg id="towerSvg" viewBox="0 0 260 560" role="img" aria-label="Torre do Zenith com o avanço por pavimento"></svg>
-        <div class="lg"><span><i style="background:var(--f0)"></i>Não iniciado</span><span><i style="background:var(--g);opacity:.5"></i>Em andamento</span><span><i style="background:var(--g)"></i>Concluído</span></div>
-      </div>
+      <div class="tower card"><div class="tw" id="twG"></div></div>
       <div class="card prox"><h2>Próximos prazos</h2><p class="ds">Pendências, fases e entregáveis com data</p><ul id="prox"></ul></div>
     </div>
     <div class="ch3">
@@ -450,6 +447,33 @@ dialog .row{display:flex;gap:8px;justify-content:end}
   @keyframes drawL{to{stroke-dashoffset:0}}@keyframes fadeA{to{opacity:1}}@keyframes grow2{from{transform:scaleY(0)}}
   @media(prefers-reduced-motion:reduce){.gb,.lnp,.ara,.efb{animation:none;stroke-dashoffset:0;opacity:1}}
   </style>
+
+  <style>
+  .pvg{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(300px,1fr);gap:18px;align-items:start}
+  .pvside{position:sticky;top:18px}
+  @media(max-width:1100px){.pvg{grid-template-columns:minmax(0,1fr)}.pvside{position:static}}
+  .twh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .twh h2{margin:0}
+  .seg{display:inline-flex;padding:3px;border-radius:999px;background:var(--soft);border:1px solid var(--line)}
+  .seg button{all:unset;cursor:pointer;padding:6px 13px;border-radius:999px;font:500 12.5px Inter,sans-serif;color:var(--mute)}
+  .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
+  .twe{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .twe button{all:unset;cursor:pointer;padding:5px 11px;border-radius:999px;border:1px solid var(--line);font:500 12px Inter,sans-serif;color:var(--mute)}
+  .twe button.on{background:var(--gd2);border-color:var(--gd2);color:#fff}
+  .twi{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#fff}
+  .twi img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
+  .twb{all:unset;position:absolute;cursor:pointer;box-sizing:border-box;transition:background-color .35s,box-shadow .2s}
+  .twb.s1{background:repeating-linear-gradient(135deg,#d6a24a66 0 6px,#d6a24a33 6px 12px)}
+  .twb.s2{background:#6b4f3c8c}
+  .twb:hover,.twb:focus-visible{box-shadow:inset 0 0 0 2px #c62a1a;background-color:#c62a1a22}
+  .twb.s2:hover{background:#6b4f3cb0}
+  .twb span{position:absolute;right:4px;top:50%;transform:translateY(-50%);font:600 clamp(7px,1.4cqw,11px)/1 Inter,sans-serif;color:#fff;background:#2a221dcc;padding:2px 5px;border-radius:4px;opacity:0;pointer-events:none;white-space:nowrap;transition:opacity .15s}
+  .twb:hover span,.twb:focus-visible span{opacity:1}
+  .twi{container-type:inline-size}
+  .twl{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:12.5px;color:var(--mute)}
+  .twl i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px;border:1px solid var(--line)}
+  .twn{font-size:12.5px;color:var(--mute);margin:8px 0 0}
+  </style>
   <div class="sub" id="s-obra-fases">
     <div class="sh shx"><div><h2>Fases da obra</h2><p>Cronograma das macro-etapas. Arraste as barras para mudar as datas, puxe as pontas para alongar ou encurtar.</p></div><button type="button" class="btnp" data-a="fadd">+ Nova fase</button></div>
     <div class="card"><div class="gw" id="gantt"></div><p class="gtip">Clique no nome da fase para editar status, datas ou excluir. Use as setinhas ao lado do nome para mudar a ordem.</p></div>
@@ -465,7 +489,7 @@ dialog .row{display:flex;gap:8px;justify-content:end}
   <div class="sub" id="s-obra-pavimentos">
     <div class="sh"><h2>Avanço por pavimento</h2><p>Clique na célula para avançar: — → andamento → ok.</p></div>
     <div class="card" style="margin-bottom:18px"><h2 style="margin-bottom:4px">Etapas</h2><p class="ds" style="margin:0 0 12px;font-size:13px;color:var(--mute)">São as colunas da tabela. Clique no nome para renomear, use as setas para reordenar.</p><div class="etl" id="etL"></div></div>
-    <div class="card"><div class="scroll"><table id="pavT" style="min-width:560px"></table></div></div>
+    <div class="pvg"><div class="card"><div class="scroll"><table id="pavT" style="min-width:560px"></table></div></div><div class="card pvside"><div class="tw" id="twP"></div></div></div>
   </div>
 
   <div class="sub" id="s-obra-suprimentos">
@@ -1231,7 +1255,7 @@ const K='zenith-painel-v1';
 const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function $(i){return document.getElementById(i)}
 const ETAPAS0=['Estrutura','Alvenaria','Instalações','Esquadrias','Acabamento'];
-const PAVS=[['cx',"Cx. d'água"],['atico','Ático']];
+const PAVS=[['cx',"Cx. d'água"],['atico','Casa de máq.']];
 for(let f=18;f>=1;f--)PAVS.push(['p'+f,f+'º']);
 PAVS.push(['ter','Térreo'],['ss1','1º subsolo'],['ss2','2º subsolo']);
 const ST_V=['Disponível','Reservado','Vendido','Permutante'];
@@ -1409,6 +1433,21 @@ function tower(svg){
 }
 
 
+
+/* ---------- torre (corte / fachada) ---------- */
+const TWB={"aa":{"src":"corte-aa.jpg","r":1.4524,"b":{"ss2":[2.98,91.54,92.5,3.81],"ss1":[2.98,85.47,92.5,6.07],"ter":[11.55,77.86,32.74,7.62],"p1":[11.55,74.05,33.1,3.81],"p2":[11.55,70.24,33.1,3.81],"p3":[11.55,66.43,33.1,3.81],"p4":[11.55,62.62,33.1,3.81],"p5":[11.55,58.81,33.1,3.81],"p6":[11.55,55.0,33.1,3.81],"p7":[11.55,51.19,33.1,3.81],"p8":[11.55,47.38,33.1,3.81],"p9":[11.55,43.57,33.1,3.81],"p10":[11.55,39.76,33.1,3.81],"p11":[11.55,35.96,33.1,3.81],"p12":[11.55,32.15,33.1,3.81],"p13":[11.55,28.34,33.1,3.81],"p14":[11.55,24.53,33.1,3.81],"p15":[11.55,20.72,33.1,3.81],"p16":[11.55,16.91,33.1,3.81],"p17":[11.55,13.1,33.1,3.81],"p18":[11.55,9.29,33.1,3.81],"atico":[11.55,5.93,33.1,3.36],"cx":[16.67,1.36,20.48,4.57]}},"el":{"src":"fachada.jpg","r":1.3209,"b":{"ter":[18.64,89.27,54.81,8.69],"p1":[18.64,84.93,54.81,4.34],"p2":[18.64,80.58,54.81,4.34],"p3":[18.64,76.24,54.81,4.34],"p4":[18.64,71.9,54.81,4.34],"p5":[18.64,67.55,54.81,4.34],"p6":[18.64,63.21,54.81,4.34],"p7":[18.64,58.87,54.81,4.34],"p8":[18.64,54.52,54.81,4.34],"p9":[18.64,50.18,54.81,4.34],"p10":[18.64,45.84,54.81,4.34],"p11":[18.64,41.49,54.81,4.34],"p12":[18.64,37.15,54.81,4.34],"p13":[18.64,32.81,54.81,4.34],"p14":[18.64,28.47,54.81,4.34],"p15":[18.64,24.12,54.81,4.34],"p16":[18.64,19.78,54.81,4.34],"p17":[18.64,15.44,54.81,4.34],"p18":[18.64,11.09,54.81,4.34],"atico":[20.99,7.27,50.0,3.83],"cx":[31.85,2.05,28.4,5.21]}}};
+const TWS={v:'aa',e:-1};try{Object.assign(TWS,JSON.parse(localStorage.getItem('zenith-tw')||'{}'))}catch(e){}
+const pavLb=id=>(PAVS.find(p=>p[0]===id)||[,id])[1];
+function twR(el){if(!el)return;const V=TWB[TWS.v]||TWB.aa,E=TWS.e>=ET().length?-1:TWS.e,n=ET().length;
+ const st=id=>{if(E>=0){const s=pv(id,E);return [s,ST_F[s]]}const sum=ET().reduce((a,_,j)=>a+pv(id,j),0),p=Math.round(sum/(n*2)*100);return [p===0?0:p===100?2:1,p+'%']};
+ el.innerHTML=`<div class="twh"><h2>Torre</h2><div class="seg"><button type="button" data-a="twv" data-v="aa" class="${TWS.v==='aa'?'on':''}">Corte</button><button type="button" data-a="twv" data-v="el" class="${TWS.v==='el'?'on':''}">Fachada</button></div></div>
+ <div class="twe"><button type="button" data-a="twe" data-i="-1" class="${E<0?'on':''}">Geral</button>${ET().map((e,j)=>`<button type="button" data-a="twe" data-i="${j}" class="${E===j?'on':''}">${h(e)}</button>`).join('')}</div>
+ <div class="twi"><img src="${V.src}" alt="${TWS.v==='aa'?'Corte AA':'Fachada frontal'} do Zenith" loading="lazy">${Object.entries(V.b).map(([id,[l,t,w,hh]])=>{const [s,tx]=st(id);return `<button type="button" class="twb s${s}" data-a="twf" data-p="${id}" style="left:${l}%;top:${t}%;width:${w}%;height:${hh}%" aria-label="${h(pavLb(id))}: ${h(tx)}"><span>${h(pavLb(id))} · ${h(tx)}</span></button>`}).join('')}</div>
+ <div class="twl"><span><i style="background:#fff"></i>Não iniciado</span><span><i style="background:repeating-linear-gradient(135deg,#d6a24a99 0 3px,#d6a24a44 3px 6px)"></i>Em andamento</span><span><i style="background:#6b4f3c8c"></i>Concluído</span></div>
+ <p class="twn">Clique num andar para ver e atualizar as etapas dele.${TWS.v==='el'?' Os subsolos aparecem só no corte.':''}</p>`}
+function pavEdit(id){const us=UNI.filter(u=>{const m=id.match(/^p(\d+)$/);if(!m)return false;const f=+m[1];return u.dup===3?f>=16:u.dup===2?(f===8||f===9):u.f===f+'º'});
+ openDrawer({t:pavLb(id).replace(/º$/,'º pavimento'),sub:us.length?'Unidades: '+us.map(u=>u.n||'Apto '+u.id).join(', '):'Avanço do pavimento',f:ET().map((e,j)=>({k:'e'+j,l:e,type:'select',o:[[0,'— Não iniciado'],[1,'Em andamento'],[2,'Concluído']],v:pv(id,j),half:1})),save:v=>{S.pav[id]=ET().map((_,j)=>+v['e'+j]||0)}})}
+
 /* ---------- cronograma ---------- */
 function gantt(el,ro){
  const F=S.fases,t0=today(),T=dn(t0),all=F.flatMap(f=>[f.i,f.d]).filter(Boolean).map(dn);
@@ -1515,7 +1554,7 @@ function inicio(){
 
 /* ---------- obra ---------- */
 function geral(){
- tower($('towerSvg'));
+ twR($('twG'));
  const t0=today(),cntSt=s=>UNI.filter(u=>((S.uni[u.id]||{}).st||'Disponível')===s).length,vend=cntSt('Vendido');
  const pendL=S.pend.filter(p=>!p.ok),late=pendL.filter(p=>p.d&&p.d<t0).length,ult=[...S.diario].sort((a,b)=>a.d<b.d?1:-1)[0];
  const fu=fundP();
@@ -1536,7 +1575,7 @@ function geral(){
 function obra(){
  const t=today();
  pendR();
- gantt($('gantt'),false);etapasR();
+ gantt($('gantt'),false);etapasR();twR($('twP'));
  $('pavT').innerHTML=`<thead><tr><th>Pavimento</th>${ET().map(e=>`<th>${e}</th>`).join('')}</tr></thead><tbody>`+PAVS.map(([id,lb])=>`<tr><td class="pl">${h(lb)}${id==='p8'||id==='p9'?' <small>duplex</small>':''}${['p16','p17','p18'].includes(id)?' <small>triplex</small>':''}</td>${ET().map((e,j)=>{const s=pv(id,j);return `<td><button class="cell s${s}" data-a="cell" data-p="${id}" data-e="${j}" aria-label="${h(lb)} ${e}: ${ST_F[s]}">${['—','andamento','ok'][s]}</button></td>`}).join('')}</tr>`).join('')+'</tbody>';
 }
 function sup(){
@@ -2075,6 +2114,8 @@ document.addEventListener('click',e=>{
  else if(a==='gset'){const f=S.fases[i];const prev=S.fases.slice(0,i).reverse().find(x=>x.d);const st=prev?dstr(dn(prev.d)+1):today();mut(()=>{f.i=st;f.d=dstr(dn(st)+29)},'Datas definidas: arraste para ajustar')}
  else if(a==='fup'||a==='fdn'){const k=a==='fup'?i-1:i+1;if(k>=0&&k<S.fases.length)mut(()=>{[S.fases[i],S.fases[k]]=[S.fases[k],S.fases[i]]},'Ordem atualizada')}
  else if(a==='fgo')location.hash='#obra-fases';
+ else if(a==='twv'||a==='twe'){if(a==='twv')TWS.v=ds.v;else TWS.e=i;try{localStorage.setItem('zenith-tw',JSON.stringify(TWS))}catch(e){}twR($('twG'));twR($('twP'))}
+ else if(a==='twf')pavEdit(ds.p);
  else if(a==='etl'||a==='etr')mut(()=>etSwap(i,a==='etl'?i-1:i+1),'Etapas reordenadas');
  else if(a==='eta')mut(()=>{S.etapas.push('Nova etapa')},'Etapa adicionada');
  else if(a==='etx'){const n=S.etapas[i];if(S.etapas.length<2)return toast('Mantenha pelo menos uma etapa');mut(()=>{S.etapas.splice(i,1);Object.values(S.pav).forEach(r=>{if(Array.isArray(r))r.splice(i,1)})},'Etapa "'+n+'" excluída');}
