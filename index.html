@@ -277,6 +277,11 @@ dialog .row{display:flex;gap:8px;justify-content:end}
       </div>
       <div class="card prox"><h2>Próximos prazos</h2><p class="ds">Pendências, fases e entregáveis com data</p><ul id="prox"></ul></div>
     </div>
+    <div class="ch3">
+      <div class="card chart"><h2>Evolução do avanço físico</h2><div id="chAv"></div></div>
+      <div class="card chart"><h2>Efetivo · últimos 14 dias</h2><div id="chEf"></div></div>
+    </div>
+    <div class="card"><div class="shx" style="margin-bottom:10px"><h2 style="margin:0">Cronograma</h2><a class="btng" href="#obra-fases">Editar cronograma</a></div><div class="gw gro" id="ganttV"></div></div>
   </div>
 
   <style>
@@ -386,9 +391,68 @@ dialog .row{display:flex;gap:8px;justify-content:end}
     </div>
   </div>
 
+
+  <style>
+  .shx{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+  .btnp{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;background:var(--gd2);color:#fff;font:500 13px Inter,sans-serif}
+  .btnp:hover{filter:brightness(1.08)}
+  .btng{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;border:1px solid var(--line);font:500 13px Inter,sans-serif;color:var(--ink);background:var(--card)}
+  .btng:hover{background:var(--soft)}
+  .gw{position:relative;overflow-x:auto}
+  .gin{position:relative;min-width:680px}
+  .ghd,.gr{display:grid;grid-template-columns:220px minmax(0,1fr);align-items:center}
+  .ghd{height:30px;border-bottom:1px solid var(--line)}
+  .ghd .gmo{position:relative;height:100%}
+  .ghd .gmo span{position:absolute;top:8px;font:500 11px Inter,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;padding-left:6px}
+  .gr{min-height:46px;border-bottom:1px solid var(--line)}
+  .gr:last-child{border-bottom:0}
+  .gl{display:flex;align-items:center;gap:6px;min-width:0;padding-right:10px}
+  .gl button.gn{all:unset;cursor:pointer;flex:1;min-width:0;display:flex;flex-direction:column;padding:6px 8px;border-radius:8px}
+  .gl button.gn:hover{background:var(--soft)}
+  .gl b{font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gl small{font-size:12px;color:var(--mute)}
+  .gl .mv{display:flex;flex-direction:column;opacity:0;transition:opacity .15s}
+  .gr:hover .mv,.gl .mv:focus-within{opacity:1}
+  .gl .mv button{all:unset;cursor:pointer;font-size:10px;line-height:1;padding:3px 5px;color:var(--mute);border-radius:4px}
+  .gl .mv button:hover{background:var(--soft);color:var(--ink)}
+  .gt{position:relative;height:46px}
+  .ggrid{position:absolute;top:0;bottom:0;left:220px;right:0;pointer-events:none}
+  .ggrid i{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}
+  .ggrid .hoje{width:2px;background:#c62a1a;opacity:.75}
+  .ggrid .hoje::before{content:"hoje";position:absolute;top:-1px;left:4px;font:600 10px Inter,sans-serif;color:#c62a1a;text-transform:uppercase;letter-spacing:.06em}
+  .gb{position:absolute;top:11px;height:24px;border-radius:7px;background:var(--g2);color:var(--ink);display:flex;align-items:center;justify-content:center;font:500 11px Inter,sans-serif;white-space:nowrap;overflow:hidden;cursor:grab;touch-action:none;user-select:none;animation:gbIn .6s cubic-bezier(.2,.7,.2,1) both;transform-origin:left center;box-sizing:border-box;min-width:6px}
+  .gb.s1{background:repeating-linear-gradient(135deg,var(--g) 0 6px,color-mix(in srgb,var(--g) 82%,#fff) 6px 12px);color:#fff}
+  .gb.s2{background:var(--gd2);color:#fff}
+  .gb.drag{cursor:grabbing;box-shadow:0 6px 18px #0003;z-index:2;animation:none}
+  .gb .h{position:absolute;top:0;bottom:0;width:9px;cursor:ew-resize}
+  .gb .h.l{left:0}.gb .h.r{right:0}
+  .gb:hover .h{background:#ffffff40}
+  .gro .gb{cursor:pointer}.gro .gb .h{display:none}
+  .gadd{all:unset;cursor:pointer;position:absolute;top:12px;left:8px;padding:3px 10px;border-radius:999px;border:1px dashed var(--fl);font:500 12px Inter,sans-serif;color:var(--mute)}
+  .gadd:hover{color:var(--ink);border-color:var(--g)}
+  .gtip{font-size:13px;color:var(--mute);margin:12px 0 0}
+  @keyframes gbIn{from{transform:scaleX(0);opacity:0}}
+  @media(max-width:700px){.ghd,.gr{grid-template-columns:140px minmax(0,1fr)}.ggrid{left:140px}.gin{min-width:560px}}
+  .etl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .etc{display:flex;align-items:center;gap:2px;padding:3px 4px 3px 4px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+  .etc input{all:unset;font:500 13px Inter,sans-serif;padding:4px 8px;width:var(--w,9ch);min-width:5ch;border-radius:999px}
+  .etc input:focus{background:var(--soft)}
+  .etc button{all:unset;cursor:pointer;font-size:12px;line-height:1;padding:5px 6px;border-radius:999px;color:var(--mute)}
+  .etc button:hover{background:var(--soft);color:var(--ink)}
+  .etc button.x:hover{color:var(--bad)}
+  .ch3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-bottom:18px}
+  .chart svg{display:block;width:100%;height:auto;overflow:visible}
+  .chart .big{display:block;font:500 30px/1.1 "Inter Tight",sans-serif;margin:6px 0 4px}
+  .chart p.ds{margin:0 0 14px!important;font-size:13px;color:var(--mute);line-height:1.4}
+  .lnp{stroke-dasharray:var(--L);stroke-dashoffset:var(--L);animation:drawL 1.2s cubic-bezier(.3,.7,.2,1) forwards}
+  .ara{opacity:0;animation:fadeA .8s .5s forwards}
+  .efb{transform-box:fill-box;transform-origin:bottom;animation:grow2 .7s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes drawL{to{stroke-dashoffset:0}}@keyframes fadeA{to{opacity:1}}@keyframes grow2{from{transform:scaleY(0)}}
+  @media(prefers-reduced-motion:reduce){.gb,.lnp,.ara,.efb{animation:none;stroke-dashoffset:0;opacity:1}}
+  </style>
   <div class="sub" id="s-obra-fases">
-    <div class="sh"><h2>Fases da obra</h2><p>Linha do tempo das macro-etapas. Clique numa fase para atualizar.</p></div>
-    <div class="card"><div class="tl" id="faseT"></div></div>
+    <div class="sh shx"><div><h2>Fases da obra</h2><p>Cronograma das macro-etapas. Arraste as barras para mudar as datas, puxe as pontas para alongar ou encurtar.</p></div><button type="button" class="btnp" data-a="fadd">+ Nova fase</button></div>
+    <div class="card"><div class="gw" id="gantt"></div><p class="gtip">Clique no nome da fase para editar status, datas ou excluir. Use as setinhas ao lado do nome para mudar a ordem.</p></div>
   </div>
 
   <style>
@@ -400,6 +464,7 @@ dialog .row{display:flex;gap:8px;justify-content:end}
   </style>
   <div class="sub" id="s-obra-pavimentos">
     <div class="sh"><h2>Avanço por pavimento</h2><p>Clique na célula para avançar: — → andamento → ok.</p></div>
+    <div class="card" style="margin-bottom:18px"><h2 style="margin-bottom:4px">Etapas</h2><p class="ds" style="margin:0 0 12px;font-size:13px;color:var(--mute)">São as colunas da tabela. Clique no nome para renomear, use as setas para reordenar.</p><div class="etl" id="etL"></div></div>
     <div class="card"><div class="scroll"><table id="pavT" style="min-width:560px"></table></div></div>
   </div>
 
@@ -1165,7 +1230,7 @@ nav a,.snav a{transition:background .15s}
 const K='zenith-painel-v1';
 const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function $(i){return document.getElementById(i)}
-const ETAPAS=['Estrutura','Alvenaria','Instalações','Esquadrias','Acabamento'];
+const ETAPAS0=['Estrutura','Alvenaria','Instalações','Esquadrias','Acabamento'];
 const PAVS=[['cx',"Cx. d'água"],['atico','Ático']];
 for(let f=18;f>=1;f--)PAVS.push(['p'+f,f+'º']);
 PAVS.push(['ter','Térreo'],['ss1','1º subsolo'],['ss2','2º subsolo']);
@@ -1247,6 +1312,9 @@ function fix(){
  S.vd.hist=Array.isArray(S.vd.hist)?S.vd.hist:[];if(!S.vd.plans||typeof S.vd.plans!=='object')S.vd.plans={};if(!S.vd.dir||typeof S.vd.dir!=='object')S.vd.dir={pad:'',dup:'',tri:'',dep:true};
  if(!Array.isArray(S.fin))S.fin=[];
  for(const k of ['diario','equipe','pend','sup','docs','cot','fases'])if(!Array.isArray(S[k]))S[k]=def()[k];
+ if(!Array.isArray(S.etapas)||!S.etapas.length)S.etapas=[...ETAPAS0];
+ S.fases.forEach(f=>{if(f.i==null)f.i='';if(f.d==null)f.d=''});
+ if(!S.hav||typeof S.hav!=='object')S.hav={};
  for(const k of ['efet','uni','pav','pers'])if(!S[k]||typeof S[k]!=='object')S[k]={};
  Object.keys(PG).forEach(k=>{if(!S.pers[k])S.pers[k]={}});
  if(!S.rv||typeof S.rv!=='object')S.rv={};
@@ -1262,10 +1330,15 @@ const Z=window.__Z={push:null,on:false};
 const persist=()=>{try{localStorage.setItem(K,JSON.stringify(S));$('saved').textContent=(Z.on?'Sincronizado · ':'Salvo neste navegador · ')+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}catch(e){$('saved').textContent='Não foi possível salvar neste navegador'}};
 const snapK=()=>{const o={};Object.keys(S).forEach(k=>o[k]=JSON.stringify(S[k]));return o};
 const pushDiff=pre=>{if(!Z.push)return;const ks=new Set([...Object.keys(S),...Object.keys(pre)]);const ch=[...ks].filter(k=>JSON.stringify(S[k])!==pre[k]);if(ch.length)Z.push(ch)};
-const mut=(fn,msg)=>{hist.push(JSON.stringify(S));if(hist.length>60)hist.shift();const pre=snapK();fn();persist();render();pushDiff(pre);toast(msg||'Alterações salvas')};
+const mut=(fn,msg)=>{hist.push(JSON.stringify(S));if(hist.length>60)hist.shift();const pre=snapK();fn();try{S.hav[today()]=calcAv()}catch(e){}persist();render();pushDiff(pre);toast(msg||'Alterações salvas')};
 const opts=(arr,v)=>arr.map(o=>`<option${o===v?' selected':''}>${h(o)}</option>`).join('');
 const sc=(v,list)=>{v=String(v);if(/revis|enviado|análise/i.test(v))return 'c2';if(list){const i=list.indexOf(v);if(i<=0)return 'c0';if(i===list.length-1)return 'c3';return 'c1'}if(/^conclu|fechad|^aprovad|entregue|instalad|executad/i.test(v))return 'c3';if(/andamento|cotando|projeto|escolha|layout|produç|pedido|solicitad/i.test(v))return 'c1';return 'c0'};
 const pv=(id,e)=>(S.pav[id]||[])[e]||0;
+const ET=()=>S.etapas;
+const dn=x=>Date.UTC(+x.slice(0,4),+x.slice(5,7)-1,+x.slice(8,10))/864e5;
+const dstr=n=>new Date(n*864e5).toISOString().slice(0,10);
+const fundP=()=>{const f=S.fases.find(x=>/funda/i.test(x.n));return f?[0,50,100][f.s||0]:null};
+function calcAv(){const fu=fundP();const et=[...(fu==null?[]:[fu]),...ET().map((e,j)=>PAVS.reduce((a,[id])=>a+pv(id,j),0)/(PAVS.length*2)*100)];return et.length?Math.round(et.reduce((a,x)=>a+x,0)/et.length):0}
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
@@ -1322,7 +1395,7 @@ function tower(svg){
  PAVS.forEach(([id,lb],i)=>{
   const y=top+i*rh;let x=x0,w=bw;
   if(id==='cx'){x=x0+48;w=72}else if(id==='atico'){x=x0+20;w=bw-40}
-  const sum=ETAPAS.reduce((a,_,e)=>a+pv(id,e),0),max=ETAPAS.length*2;
+  const sum=ET().reduce((a,_,e)=>a+pv(id,e),0),max=ET().length*2;
   const fill=sum===0?'var(--f0)':'var(--y)',op=sum===0||sum===max?1:.35+.4*sum/max;
   const sub=id.startsWith('ss');
   o+=`<g><title>${h(lb)}: ${Math.round(sum/max*100)}%</title><rect x="${x}" y="${y}" width="${w}" height="${rh-3}" rx="3" style="fill:${fill};fill-opacity:${op}${sub?';stroke:var(--fl);stroke-dasharray:3 3':''}"/><text x="${x0-10}" y="${y+rh/2+2}" text-anchor="end" font-size="11" style="fill:var(--mute)" font-family="Inter">${h(lb)}</text></g>`;
@@ -1335,14 +1408,86 @@ function tower(svg){
  svg.setAttribute('viewBox',`0 0 ${W} ${yf+16}`);svg.innerHTML=o;
 }
 
+
+/* ---------- cronograma ---------- */
+function gantt(el,ro){
+ const F=S.fases,t0=today(),T=dn(t0),all=F.flatMap(f=>[f.i,f.d]).filter(Boolean).map(dn);
+ let a=Math.min(T,...(all.length?all:[T])),b=Math.max(T+120,...(all.length?all:[T]));
+ const sa=new Date(a*864e5);a=Date.UTC(sa.getUTCFullYear(),sa.getUTCMonth(),1)/864e5;
+ const sb=new Date(b*864e5);b=Date.UTC(sb.getUTCFullYear(),sb.getUTCMonth()+1,1)/864e5;
+ const span=b-a,pc=n=>(n-a)/span*100;
+ const mo=[];for(let d=new Date(a*864e5);d.getTime()/864e5<b;d=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1)))mo.push(d.getTime()/864e5);
+ const step=Math.ceil(mo.length/14);
+ const lab=n=>{const d=new Date(n*864e5);return d.toLocaleDateString('pt-BR',{month:'short',timeZone:'UTC'}).replace('.','')+(d.getUTCMonth()===0||n===mo[0]?' '+String(d.getUTCFullYear()).slice(2):'')};
+ let prevEnd=T;
+ const rows=F.map((f,i)=>{let bar;
+  if(f.i&&f.d){const x=dn(f.i),y=dn(f.d)+1;prevEnd=y;bar=`<div class="gb s${f.s}" data-i="${i}" style="left:${pc(x)}%;width:${pc(y)-pc(x)}%" title="${h(f.n)}: ${fd(f.i)}/${f.i.slice(2,4)} a ${fd(f.d)}/${f.d.slice(2,4)}"><i class="h l"></i><span>${y-x} d</span><i class="h r"></i></div>`}
+  else bar=ro?'':`<button type="button" class="gadd" data-a="gset" data-i="${i}" style="left:calc(${pc(Math.max(a,Math.min(prevEnd,b-30)))}% + 4px)">+ definir datas</button>`;
+  return `<div class="gr"><div class="gl">${ro?'':`<div class="mv"><button type="button" data-a="fup" data-i="${i}" aria-label="Subir">▲</button><button type="button" data-a="fdn" data-i="${i}" aria-label="Descer">▼</button></div>`}<button type="button" class="gn" data-a="${ro?'fgo':'fedit'}" data-i="${i}"><b>${h(f.n)}</b><small>${ST_F[f.s]}</small></button></div><div class="gt">${bar}</div></div>`}).join('');
+ el.innerHTML=`<div class="gin"><div class="ghd"><div></div><div class="gmo">${mo.map((m,k)=>k%step?'':`<span style="left:${pc(m)}%">${lab(m)}</span>`).join('')}</div></div>${rows}<div class="ggrid">${mo.map((m,k)=>k%step?'':`<i style="left:${pc(m)}%"></i>`).join('')}${T>=a&&T<b?`<i class="hoje" style="left:${pc(T+.5)}%"></i>`:''}</div></div>`;
+ el._g={a,span};
+}
+function ganttDrag(el){
+ el.addEventListener('pointerdown',e=>{
+  const bar=e.target.closest('.gb');if(!bar||el.classList.contains('gro'))return;
+  e.preventDefault();const i=+bar.dataset.i,f=S.fases[i],tr=bar.parentElement.getBoundingClientRect(),{a,span}=el._g;
+  const mode=e.target.classList.contains('l')?'l':e.target.classList.contains('r')?'r':'m';
+  const x0=dn(f.i),y0=dn(f.d),sx=e.clientX;let nx=x0,ny=y0,moved=false;
+  bar.setPointerCapture(e.pointerId);bar.classList.add('drag');
+  const mv=ev=>{const dd=Math.round((ev.clientX-sx)/tr.width*span);if(dd)moved=true;
+   if(mode==='m'){nx=x0+dd;ny=y0+dd}else if(mode==='l'){nx=Math.min(y0,x0+dd);ny=y0}else{nx=x0;ny=Math.max(x0,y0+dd)}
+   bar.style.left=(nx-a)/span*100+'%';bar.style.width=(ny+1-nx)/span*100+'%';
+   bar.querySelector('span').textContent=`${fd(dstr(nx))} – ${fd(dstr(ny))}`};
+  const up=()=>{bar.removeEventListener('pointermove',mv);bar.removeEventListener('pointerup',up);bar.removeEventListener('pointercancel',up);bar.classList.remove('drag');
+   if(moved&&(nx!==x0||ny!==y0))mut(()=>{f.i=dstr(nx);f.d=dstr(ny)},`${f.n}: ${fd(dstr(nx))} a ${fd(dstr(ny))}`);
+   else if(!moved)faseEdit(i)};
+  bar.addEventListener('pointermove',mv);bar.addEventListener('pointerup',up);bar.addEventListener('pointercancel',up);
+ });
+ el.addEventListener('click',e=>{const bar=e.target.closest('.gb');if(bar&&el.classList.contains('gro'))location.hash='#obra-fases'});
+}
+function faseEdit(i){const f=S.fases[i];openDrawer({t:f.n,sub:'Fase da obra',f:[{k:'n',l:'Nome da fase',v:f.n,req:1},{k:'s',l:'Status',type:'select',o:ST_F.map((x,j)=>[j,x]),v:f.s},{k:'i',l:'Início',type:'date',v:f.i,half:1},{k:'d',l:'Término',type:'date',v:f.d,half:1}],save:v=>{f.n=v.n.trim()||f.n;f.s=+v.s;f.i=v.i;f.d=v.d;if(f.i&&f.d&&f.d<f.i)[f.i,f.d]=[f.d,f.i]},del:()=>{S.fases.splice(i,1)}})}
+/* ---------- gráficos ---------- */
+function chartAv(el){
+ const H=Object.entries(S.hav).sort((x,y)=>x[0]<y[0]?-1:1).slice(-90),cur=calcAv();
+ const W=520,Ht=180,pl=34,pr=12,pt=12,pb=26;
+ const pts=H.length?H:[[today(),cur]];
+ const x0=dn(pts[0][0]),x1=Math.max(dn(pts[pts.length-1][0]),x0+1);
+ const X=d=>pl+(dn(d)-x0)/(x1-x0)*(W-pl-pr),Y=v=>pt+(1-v/100)*(Ht-pt-pb);
+ let line=pts.map(([d,v],k)=>`${k?'L':'M'}${X(d).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+ if(pts.length===1)line=`M${pl},${Y(pts[0][1])} L${W-pr},${Y(pts[0][1])}`;
+ const area=line+` L${pts.length===1?W-pr:X(pts[pts.length-1][0])},${Ht-pb} L${pl},${Ht-pb} Z`;
+ const first=pts[0][1],delta=cur-first;
+ const lb=[pts[0][0],pts[pts.length-1][0]];
+ el.innerHTML=`<div class="big">${cur}%</div><p class="ds">${pts.length>1?`${delta>=0?'+':''}${delta} p.p. desde ${fd(pts[0][0])}`:'A curva vai se formando conforme você atualiza pavimentos e fases.'}</p>
+ <svg viewBox="0 0 ${W} ${Ht}" role="img" aria-label="Evolução do avanço físico: ${cur}% hoje">
+ <defs><linearGradient id="avg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--g)" stop-opacity=".28"/><stop offset="1" stop-color="var(--g)" stop-opacity="0"/></linearGradient></defs>
+ ${[0,25,50,75,100].map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--line)"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="10" style="fill:var(--mute)" font-family="Inter">${v}%</text>`).join('')}
+ <path class="ara" d="${area}" fill="url(#avg)"/>
+ <path class="lnp" d="${line}" fill="none" style="stroke:var(--gd2);--L:2000" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" pathLength="2000"/>
+ ${pts.length>1?pts.map(([d,v])=>`<circle cx="${X(d)}" cy="${Y(v)}" r="3" style="fill:var(--card);stroke:var(--gd2)" stroke-width="2"><title>${fd(d)}: ${v}%</title></circle>`).join(''):''}
+ ${lb.map((d,k)=>`<text x="${k?W-pr:pl}" y="${Ht-6}" text-anchor="${k?'end':'start'}" font-size="10" style="fill:var(--mute)" font-family="Inter">${fd(d)}</text>`).join('')}
+ </svg>`;
+}
+function chartEf(el){
+ const T=dn(today()),D=[...Array(14)].map((_,k)=>dstr(T-13+k)),V=D.map(presN),mx=Math.max(4,...V),tot=V.reduce((a,x)=>a+x,0),dias=V.filter(x=>x).length;
+ const W=520,Ht=180,pl=26,pb=26,pt=12,bw=(W-pl)/14;
+ const Y=v=>pt+(1-v/mx)*(Ht-pt-pb);
+ el.innerHTML=`<div class="big">${V[13]}<small style="font:400 14px Inter,sans-serif;color:var(--mute)"> hoje</small></div><p class="ds">${dias?`Média de ${Math.round(tot/dias)} pessoas nos dias com efetivo marcado`:'Marque o efetivo na aba Efetivo para o gráfico aparecer.'}</p>
+ <svg viewBox="0 0 ${W} ${Ht}" role="img" aria-label="Efetivo nos últimos 14 dias">
+ ${[0,Math.round(mx/2),mx].map(v=>`<line x1="${pl}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--line)"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="10" style="fill:var(--mute)" font-family="Inter">${v}</text>`).join('')}
+ ${D.map((d,k)=>{const x=pl+k*bw+bw*.18,w=bw*.64,y=Y(V[k]),we=[0,6].includes(new Date(dn(d)*864e5).getUTCDay());return `<g><title>${fd(d)}: ${V[k]} pessoa${V[k]===1?'':'s'}</title>${V[k]?`<rect class="efb" style="animation-delay:${k*35}ms;fill:${k===13?'var(--gd2)':'var(--g2)'}" x="${x}" y="${y}" width="${w}" height="${Ht-pb-y}" rx="4"/>`:''}<text x="${x+w/2}" y="${Ht-8}" text-anchor="middle" font-size="9.5" style="fill:${we?'var(--fl)':'var(--mute)'}" font-family="Inter">${d.slice(8)}</text></g>`}).join('')}
+ </svg>`;
+}
+/* ---------- etapas ---------- */
+function etapasR(){$('etL').innerHTML=ET().map((e,j)=>`<div class="etc"><button type="button" data-a="etl" data-i="${j}" aria-label="Mover para a esquerda"${j?'':' disabled style="opacity:.3"'}>◀</button><input data-a="etn" data-i="${j}" value="${h(e)}" style="--w:${Math.max(5,e.length+1)}ch" aria-label="Nome da etapa"><button type="button" data-a="etr" data-i="${j}" aria-label="Mover para a direita"${j<ET().length-1?'':' disabled style="opacity:.3"'}>▶</button><button type="button" class="x" data-a="etx" data-i="${j}" aria-label="Excluir etapa">✕</button></div>`).join('')+`<button type="button" class="btng" data-a="eta">+ Etapa</button>`}
+const etSwap=(j,k)=>{if(k<0||k>=ET().length)return;[S.etapas[j],S.etapas[k]]=[S.etapas[k],S.etapas[j]];Object.values(S.pav).forEach(r=>{if(Array.isArray(r)){const t=r[j];r[j]=r[k];r[k]=t}})};
+
 /* ---------- início ---------- */
 const faseAt=()=>S.fases.find(f=>f.s===1)||S.fases.find(f=>f.s===0)||S.fases[S.fases.length-1];
 function inicio(){
  const t0=today(),pendL=S.pend.filter(p=>!p.ok),late=pendL.filter(p=>p.d&&p.d<t0);
  const cntSt=st=>UNI.filter(u=>((S.uni[u.id]||{}).st||'Disponível')===st).length,vend=cntSt('Vendido');
- const fund=[0,50,100][(S.fases[0]||{}).s||0];
- const et=[fund,...ETAPAS.map((e,j)=>PAVS.reduce((a,[id])=>a+pv(id,j),0)/(PAVS.length*2)*100)];
- const av=Math.round(et.reduce((a,x)=>a+x,0)/et.length);
+ const av=calcAv();
  const dt=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
  $('iChips').innerHTML=`<span>Fase atual: ${h(faseAt().n)}</span><span>${h(dt)}</span>`;
  $('iStats').innerHTML=[[av+'%','avanço físico'],[presN(t0),'pessoas na obra hoje'],[pendL.length,'pendências abertas'],[`${vend}/${UNI.length}`,'unidades vendidas']].map(([b,l])=>`<div><b>${h(b)}</b><span>${l}</span></div>`).join('');
@@ -1373,10 +1518,11 @@ function geral(){
  tower($('towerSvg'));
  const t0=today(),cntSt=s=>UNI.filter(u=>((S.uni[u.id]||{}).st||'Disponível')===s).length,vend=cntSt('Vendido');
  const pendL=S.pend.filter(p=>!p.ok),late=pendL.filter(p=>p.d&&p.d<t0).length,ult=[...S.diario].sort((a,b)=>a.d<b.d?1:-1)[0];
- const fund=[0,50,100][(S.fases[0]||{}).s||0];
- const et=[['Fundação',fund],...ETAPAS.map((e,j)=>[e,Math.round(PAVS.reduce((a,[id])=>a+pv(id,j),0)/(PAVS.length*2)*100)])];
- const av=Math.round(et.reduce((a,x)=>a+x[1],0)/et.length);
+ const fu=fundP();
+ const et=[...(fu==null?[]:[['Fundação',fu]]),...ET().map((e,j)=>[e,Math.round(PAVS.reduce((a,[id])=>a+pv(id,j),0)/(PAVS.length*2)*100)])];
+ const av=calcAv();if(S.hav[t0]==null)S.hav[t0]=av;
  $('kpis').innerHTML=[['Avanço físico',av+'%','Fase atual: '+faseAt().n],['Pendências abertas',pendL.length,late?`<span style="color:var(--bad)">${late} atrasada${late>1?'s':''}</span>`:'Acompanhamento ativo'],['Efetivo hoje',presN(t0),ult?'Último diário: '+fd(ult.d):'Nenhum diário registrado'],['Unidades vendidas',`${vend}/${UNI.length}`,cntSt('Reservado')+' reservada'+(cntSt('Reservado')===1?'':'s')]].map(([l,b,s])=>`<div class="k"><span>${l}</span><b>${h(b)}</b><small>${s}</small></div>`).join('');
+ chartAv($('chAv'));chartEf($('chEf'));gantt($('ganttV'),true);
  $('etapas').innerHTML=et.map(([n,p])=>`<div><span>${n}</span><b>${p}%</b><div class="bar"><i style="width:${p}%"></i></div></div>`).join('');
  const D=[['Vendido','var(--gd2)'],['Reservado','var(--g2)'],['Permutante','var(--sand2)'],['Disponível','var(--sand)']].map(([n,c])=>[n,c,cntSt(n)]);
  const R=42,C2=2*Math.PI*R;let off=0;
@@ -1390,8 +1536,8 @@ function geral(){
 function obra(){
  const t=today();
  pendR();
- $('faseT').innerHTML=S.fases.map((f,i)=>`<button type="button" class="tli s${f.s}" data-a="fedit" data-i="${i}"><i></i><div><b>${h(f.n)}</b><small>${ST_F[f.s]}${f.d?' · previsão '+fd(f.d)+'/'+f.d.slice(2,4):''}</small></div>${CHEV}</button>`).join('');
- $('pavT').innerHTML=`<thead><tr><th>Pavimento</th>${ETAPAS.map(e=>`<th>${e}</th>`).join('')}</tr></thead><tbody>`+PAVS.map(([id,lb])=>`<tr><td class="pl">${h(lb)}${id==='p8'||id==='p9'?' <small>duplex</small>':''}${['p16','p17','p18'].includes(id)?' <small>triplex</small>':''}</td>${ETAPAS.map((e,j)=>{const s=pv(id,j);return `<td><button class="cell s${s}" data-a="cell" data-p="${id}" data-e="${j}" aria-label="${h(lb)} ${e}: ${ST_F[s]}">${['—','andamento','ok'][s]}</button></td>`}).join('')}</tr>`).join('')+'</tbody>';
+ gantt($('gantt'),false);etapasR();
+ $('pavT').innerHTML=`<thead><tr><th>Pavimento</th>${ET().map(e=>`<th>${e}</th>`).join('')}</tr></thead><tbody>`+PAVS.map(([id,lb])=>`<tr><td class="pl">${h(lb)}${id==='p8'||id==='p9'?' <small>duplex</small>':''}${['p16','p17','p18'].includes(id)?' <small>triplex</small>':''}</td>${ET().map((e,j)=>{const s=pv(id,j);return `<td><button class="cell s${s}" data-a="cell" data-p="${id}" data-e="${j}" aria-label="${h(lb)} ${e}: ${ST_F[s]}">${['—','andamento','ok'][s]}</button></td>`}).join('')}</tr>`).join('')+'</tbody>';
 }
 function sup(){
  const vals=S.cot.map(c=>Number(String(c.v).replace(/\D/g,''))/100),pos=vals.filter(n=>n>0),mn=pos.length?Math.min(...pos):0;
@@ -1909,6 +2055,7 @@ function render(){fichaR();if(RT&&RT.s==='s-pers-det')pdR();louR();vdR();finR();
 const SET={pt:['pend','t'],pd:['pend','d'],fd:['fases','d'],cp:['cot','p'],cc:['cot','c'],co:['cot','o'],st:['sup','t'],sf:['sup','f'],ss:['sup','s'],so:['sup','o'],dt:['docs','t'],dc:['docs','cat'],dr:['docs','r'],ds:['docs','s'],dd:['docs','d'],do:['docs','o']};
 document.addEventListener('change',e=>{
  const el=e.target,a=el.dataset.a,i=+el.dataset.i,ds=el.dataset;if(!a)return;
+ if(a==='etn'){const v=el.value.trim();if(v&&v!==S.etapas[i])mut(()=>{S.etapas[i]=v},'Etapa renomeada');else el.value=S.etapas[i];return}
  if(SET[a]){const[c,f]=SET[a];mut(()=>{S[c][i][f]=el.value})}
  else if(a==='cv')mut(()=>{S.cot[i].v=brl(el.value)});
  else if(a==='pok')mut(()=>{S.pend[i].ok=el.checked?1:0});
@@ -1923,7 +2070,14 @@ document.addEventListener('change',e=>{
 document.addEventListener('click',e=>{
  const el=e.target.closest('[data-a]');if(!el||el.tagName==='INPUT'||el.tagName==='SELECT'||el.tagName==='TEXTAREA')return;
  const a=el.dataset.a,i=+el.dataset.i,ds=el.dataset;
- if(a==='cell'){mut(()=>{const r=S.pav[ds.p]||(S.pav[ds.p]=ETAPAS.map(()=>0));r[+ds.e]=(r[+ds.e]+1)%3})}
+ if(a==='cell'){mut(()=>{const r=S.pav[ds.p]||(S.pav[ds.p]=ET().map(()=>0));r[+ds.e]=((r[+ds.e]||0)+1)%3})}
+ else if(a==='fadd'){let i2;mut(()=>{const last=[...S.fases].reverse().find(f=>f.d);const st=last?dstr(dn(last.d)+1):today();S.fases.push({n:'Nova fase',s:0,i:st,d:dstr(dn(st)+29)});i2=S.fases.length-1},'Fase criada');faseEdit(i2)}
+ else if(a==='gset'){const f=S.fases[i];const prev=S.fases.slice(0,i).reverse().find(x=>x.d);const st=prev?dstr(dn(prev.d)+1):today();mut(()=>{f.i=st;f.d=dstr(dn(st)+29)},'Datas definidas: arraste para ajustar')}
+ else if(a==='fup'||a==='fdn'){const k=a==='fup'?i-1:i+1;if(k>=0&&k<S.fases.length)mut(()=>{[S.fases[i],S.fases[k]]=[S.fases[k],S.fases[i]]},'Ordem atualizada')}
+ else if(a==='fgo')location.hash='#obra-fases';
+ else if(a==='etl'||a==='etr')mut(()=>etSwap(i,a==='etl'?i-1:i+1),'Etapas reordenadas');
+ else if(a==='eta')mut(()=>{S.etapas.push('Nova etapa')},'Etapa adicionada');
+ else if(a==='etx'){const n=S.etapas[i];if(S.etapas.length<2)return toast('Mantenha pelo menos uma etapa');mut(()=>{S.etapas.splice(i,1);Object.values(S.pav).forEach(r=>{if(Array.isArray(r))r.splice(i,1)})},'Etapa "'+n+'" excluída');}
  else if(a==='pdel')mut(()=>S.pend.splice(i,1));
  else if(a==='sdel')mut(()=>S.sup.splice(i,1));
  else if(a==='ddel')mut(()=>S.docs.splice(i,1));
@@ -1971,7 +2125,7 @@ document.addEventListener('click',e=>{
  else if(a==='ptog')mut(()=>{S.pend[i].ok=S.pend[i].ok?0:1},S.pend[i].ok?'Pendência reaberta':'Pendência concluída');
  else if(a==='pendf'){pendF2=ds.v;pendR()}
  else if(a==='padd'||a==='pedit'){const p=a==='pedit'?S.pend[i]:{t:'',a:'Obra',d:'',ok:0};openDrawer({t:a==='padd'?'Nova pendência':'Editar pendência',sub:'Obra RD07',f:[{k:'t',l:'Pendência',type:'textarea',v:p.t,rows:3,ph:'O que precisa ser resolvido?'},{k:'a',l:'Área',type:'select',o:['Obra','Projeto','Suprimentos','Comercial','Documentos'],v:p.a,half:1},{k:'d',l:'Prazo',type:'date',v:p.d,half:1},{k:'ok',l:'Concluída',type:'check',v:p.ok}],save:v=>{if(!v.t)return;const o={t:v.t,a:v.a,d:v.d,ok:v.ok?1:0};if(a==='padd')S.pend.unshift(o);else Object.assign(S.pend[i],o)},del:a==='pedit'?()=>S.pend.splice(i,1):null})}
- else if(a==='fedit'){const f=S.fases[i];openDrawer({t:f.n,sub:'Fase da obra',f:[{k:'s',l:'Status',type:'select',o:ST_F.map((x,j)=>[j,x]),v:f.s},{k:'d',l:'Previsão',type:'date',v:f.d}],save:v=>{f.s=+v.s;f.d=v.d}})}
+ else if(a==='fedit')faseEdit(i);
  else if(a==='cedit'){const c=S.cot[i];openDrawer({t:c.f,sub:'Cotação de esquadrias',f:[{k:'v',l:'Valor total',v:c.v,ph:'R$ 0,00',im:'numeric'},{k:'p',l:'Prazo',v:c.p,ph:'ex.: 90 dias',half:1},{k:'c',l:'Condição de pagamento',v:c.c,half:1},{k:'o',l:'Observações',type:'textarea',v:c.o}],save:v=>{c.v=brl(v.v);c.p=v.p;c.c=v.c;c.o=v.o}})}
  else if(a==='escb')mut(()=>{S.esc=S.esc===i?-1:i},S.esc===i?'Escolha desmarcada':'Fornecedor escolhido');
  else if(a==='sadd'||a==='sedit'){const x=a==='sedit'?S.sup[i]:{t:'',f:'',s:'A cotar',o:''};openDrawer({t:a==='sadd'?'Nova contratação':'Editar contratação',sub:'Suprimentos',f:[{k:'t',l:'Item',v:x.t,req:1},{k:'f',l:'Fornecedor / responsável',v:x.f},{k:'s',l:'Status',type:'select',o:ST_S,v:x.s},{k:'o',l:'Observações',type:'textarea',v:x.o}],save:v=>{if(!v.t)return;if(a==='sadd')S.sup.push(v);else Object.assign(S.sup[i],v)},del:a==='sedit'?()=>S.sup.splice(i,1):null})}
@@ -2032,6 +2186,7 @@ $('eqF').addEventListener('submit',e=>{e.preventDefault();const f=e.target;mut((
 $('efD').addEventListener('change',e=>{if(e.target.value){efD=e.target.value;efetivo()}});
 $('rpD').addEventListener('change',e=>{if(e.target.value){rpW=monday(e.target.value);relatorio()}});
 $('diaF').addEventListener('submit',e=>{e.preventDefault();const f=e.target,r={d:f.d.value,c:f.c.value,e:f.e.value,s:f.s.value.trim(),o:f.o.value.trim()};const ex=S.diario.findIndex(x=>x.d===r.d);mut(()=>{if(ex>-1)S.diario[ex]=r;else S.diario.push(r)});$('diaMsg').textContent=(ex>-1?'Registro atualizado':'Registro salvo')+' · '+fd(r.d);f.reset();f.d.value=today()});
+ganttDrag($('gantt'));ganttDrag($('ganttV'));
 $('undo').addEventListener('click',()=>{if(!hist.length)return;const pre=snapK();S=JSON.parse(hist.pop());fix();persist();render();pushDiff(pre)});
 Z.getS=()=>S;
 Z.applyRemote=data=>{const cur=JSON.stringify(S);S=Object.assign(def(),data);fix();if(JSON.stringify(S)!==cur){persist();render()}};
